@@ -12,8 +12,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
+  metadataBase: new URL("https://www.vanpelts.com.br"),
   title: "Vanpelts | Infrastructure Lab",
   description: "Homelab and software journey of Lyniker A. Aoyagui: cloud, infrastructure and software engineering.",
+  openGraph: {
+    title: "Vanpelts | Infrastructure Lab",
+    description: "A closet-sized datacenter: what was built, what broke and what it taught me.",
+    url: "/",
+    siteName: "Vanpelts",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }) {
