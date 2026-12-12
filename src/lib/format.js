@@ -4,6 +4,7 @@ const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", t
 
 export const formatTime = (value) => clock.format(new Date(value));
 export const formatDay = (value) => day.format(new Date(value));
+export const formatMoment = (value) => `${formatDay(value)} ${formatTime(value)}`;
 
 export function formatDuration(seconds) {
   const minutes = Math.max(1, Math.round(seconds / 60));

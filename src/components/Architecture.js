@@ -41,8 +41,8 @@ function Zone({ children }) {
 
 const pipeline = [
   { title: "Collector", detail: "Reads the network and the hardware every minute" },
-  { title: "Spring Boot API", detail: "Java 21, reachable only inside the server" },
-  { title: "PostgreSQL", detail: "No port published" },
+  { title: "Spring Boot API", detail: "Java 25, reachable only inside the server" },
+  { title: "PostgreSQL 18", detail: "Shared server, one database per system, closed to the network" },
   { title: "Public summary", detail: "One read-only file, all this page can see" },
 ];
 

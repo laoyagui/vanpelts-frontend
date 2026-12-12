@@ -46,13 +46,13 @@ export const layers = [
     title: "Application Layer",
     icon: "⚙️",
     description: "Moving from infrastructure to real software systems.",
-    items: ["Next.js", "Spring Boot", "Java 21", "REST APIs", "PostgreSQL"],
+    items: ["Next.js", "Spring Boot", "Java 25", "REST APIs", "PostgreSQL"],
   },
 ];
 
 export const stackLogos = [
   "Debian", "Docker", "Cloudflare", "OpenVPN", "UFW",
-  "ClamAV", "Next.js", "Spring Boot", "Java 21", "PostgreSQL", "GitHub"
+  "ClamAV", "Next.js", "Spring Boot", "Java 25", "PostgreSQL", "GitHub"
 ];
 
 export const homelabTimeline = [
@@ -116,6 +116,17 @@ export const homelabTimeline = [
   },
   {
     version: "lab-1.3",
+    date: "2026-12-12",
+    title: "Everything up to date",
+    status: "Done",
+    items: [
+      "Debian 13 packages and containers updated",
+      "One shared database server for every project",
+      "PostgreSQL 17 to 18",
+    ],
+  },
+  {
+    version: "lab-1.4",
     date: "Planned",
     title: "Resilience",
     status: "Planned",
@@ -168,6 +179,19 @@ export const softwareTimeline = [
   },
   {
     version: "v0.6.0",
+    date: "2026-12-12",
+    title: "Time travel and a scoreboard",
+    status: "Done",
+    items: [
+      "Java 21 to 25",
+      "Node.js 22 to 26",
+      "React 19.2 to 19.3",
+      "Time filters on the live charts",
+      "Scoreboard: days without someone needing the outlet",
+    ],
+  },
+  {
+    version: "v0.7.0",
     date: "Planned",
     title: "Home dashboard",
     status: "Planned",

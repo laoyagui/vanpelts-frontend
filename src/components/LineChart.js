@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatTime } from "../lib/format";
+import { formatMoment, formatTime } from "../lib/format";
 
 function domain(values, fromZero) {
   const max = Math.max(...values);
@@ -10,35 +10,35 @@ function domain(values, fromZero) {
   return [Math.floor((min - 2) / 5) * 5, Math.ceil((max + 2) / 5) * 5];
 }
 
-export default function LineChart({ title, unit, points, outages, field, fromZero = false }) {
+export default function LineChart({ title, unit, range, points, outages, field, from, to, since, fromZero = false }) {
   const [active, setActive] = useState(null);
   const times = points.map((point) => Date.parse(point.t));
   const values = points.map((point) => point[field]);
   const [low, high] = domain(values, fromZero);
   const last = points.length - 1;
-  const start = times[0];
-  const span = times[last] - start || 1;
-  const at = (ms) => Math.min(100, Math.max(0, ((ms - start) / span) * 100));
-  const x = (i) => (last === 0 ? 100 : at(times[i]));
+  const long = to - from > 86400000;
+  const stamp = long ? formatMoment : formatTime;
+  const at = (ms) => Math.min(100, Math.max(0, ((ms - from) / (to - from)) * 100));
+  const x = (i) => at(times[i]);
   const y = (i) => 100 - ((values[i] - low) / (high - low)) * 100;
 
   const gaps = outages
-    .map((outage) => ({ ...outage, from: Date.parse(outage.startedAt), to: Date.parse(outage.endedAt) }))
-    .filter((gap) => gap.to > start && gap.from < times[last]);
+    .map((outage) => ({ ...outage, start: Date.parse(outage.startedAt), end: Date.parse(outage.endedAt) }))
+    .filter((gap) => gap.end > from && gap.start < to);
 
   // Never draw a line through a period with no data.
   const runs = [];
   points.forEach((_, i) => {
-    const broken = i > 0 && gaps.some((gap) => gap.from < times[i] + 600000 && gap.to > times[i] && gap.from >= times[i - 1]);
+    const broken = i > 0 && gaps.some((gap) => gap.start >= times[i - 1] && gap.end <= times[i]);
     if (i === 0 || broken) runs.push([]);
     runs[runs.length - 1].push(i);
   });
-  const line = (run) => run.map((i, n) => `${n ? "L" : "M"}${x(i)} ${y(i)}`).join("");
+  const line = (run) => `M${x(run[0])} ${y(run[0])}` + run.map((i) => `L${x(i)} ${y(i)}`).join("");
 
   function onPointer(event) {
     const box = event.currentTarget.getBoundingClientRect();
     const target = ((event.clientX - box.left) / box.width) * 100;
-    const gap = gaps.find((item) => target > at(item.from) && target < at(item.to));
+    const gap = gaps.find((item) => target > at(item.start) && target < at(item.end));
     if (gap) return setActive({ gap });
     let best = 0;
     for (let i = 1; i <= last; i++) if (Math.abs(x(i) - target) < Math.abs(x(best) - target)) best = i;
@@ -60,7 +60,7 @@ export default function LineChart({ title, unit, points, outages, field, fromZer
       <figcaption className="flex items-baseline justify-between gap-2">
         <span className="text-sm text-slate-400">{title}</span>
         <span className="text-xs font-mono text-slate-500">
-          {gap ? `${formatTime(gap.from)} to ${formatTime(gap.to)}` : active ? formatTime(times[shown]) : "latest"}
+          {gap ? `${stamp(gap.start)} to ${stamp(gap.end)}` : active ? stamp(times[shown]) : "latest"}
         </span>
       </figcaption>
       <p className="mt-1 text-2xl font-semibold text-slate-100">
@@ -77,20 +77,25 @@ export default function LineChart({ title, unit, points, outages, field, fromZer
           className="relative h-28 flex-1 cursor-crosshair touch-pan-y rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
           tabIndex={0}
           role="img"
-          aria-label={`${title}, last 24 hours. Latest ${values[last]} ${unit}, lowest ${Math.min(...values)}, highest ${Math.max(...values)}. Periods without data: ${gaps.length}.`}
+          aria-label={`${title}, ${range}. Latest ${values[last]} ${unit}, lowest ${Math.min(...values)}, highest ${Math.max(...values)}. Periods without data: ${gaps.length}.`}
           onPointerMove={onPointer}
           onPointerDown={onPointer}
           onPointerLeave={() => setActive(null)}
           onKeyDown={onKeyDown}
           onBlur={() => setActive(null)}
         >
+          {at(since) > 25 && (
+            <p className="absolute inset-y-0 left-0 z-10 flex items-center justify-center text-[11px] text-slate-400" style={{ width: `${at(since)}%` }}>
+              <span className="bg-slate-950 px-1.5 py-0.5 rounded">Not measured yet</span>
+            </p>
+          )}
           {gaps.map((item) => {
-            const width = at(item.to) - at(item.from);
+            const width = at(item.end) - at(item.start);
             return (
               <div
                 key={item.startedAt}
-                className="absolute inset-y-0 flex items-center justify-center overflow-hidden bg-[repeating-linear-gradient(135deg,#1e293b_0_2px,transparent_2px_8px)]"
-                style={{ left: `${at(item.from)}%`, width: `${width}%` }}
+                className="absolute inset-y-0 z-10 flex items-center justify-center overflow-hidden bg-[repeating-linear-gradient(135deg,#1e293b_0_2px,transparent_2px_8px)]"
+                style={{ left: `${at(item.start)}%`, width: `${width}%` }}
               >
                 {width > 12 && (
                   <span className="bg-slate-950 px-1.5 py-0.5 rounded text-[10px] font-mono text-slate-300">
@@ -124,8 +129,8 @@ export default function LineChart({ title, unit, points, outages, field, fromZer
         </div>
       </div>
       <div className="mt-2 ml-8 flex justify-between text-[11px] text-slate-500 tabular-nums">
-        <span>{formatTime(times[0])}</span>
-        <span>{formatTime(times[last])}</span>
+        <span>{stamp(from)}</span>
+        <span>{stamp(to)}</span>
       </div>
     </figure>
   );

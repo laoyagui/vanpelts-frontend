@@ -23,15 +23,7 @@ export default async function Home() {
   return (
     <main className="min-h-screen bg-slate-950 text-white px-6 py-8 selection:bg-blue-500/30 selection:text-blue-200">
       <div className="max-w-5xl mx-auto space-y-24">
-        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-          <a href="#top" className="flex items-center gap-3">
-            <svg viewBox="0 0 36 36" className="w-9 h-9" aria-hidden="true">
-              <rect x="1" y="1" width="34" height="34" rx="6" fill="#0b1530" stroke="#3b82f6" strokeWidth="1.5" />
-              <path d="M8 11h20M8 18h15M8 25h10" stroke="#60a5fa" strokeWidth="2.5" strokeLinecap="round" />
-              <circle cx="27" cy="25" r="2.5" fill="#10b981" />
-            </svg>
-            <span className="font-semibold tracking-tight">Vanpelts Lab</span>
-          </a>
+        <header className="flex md:justify-end">
           <nav aria-label="Sections" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-400">
             {nav.map(([label, href]) => (
               <a key={href} href={href} className="hover:text-white">{label}</a>
@@ -41,7 +33,7 @@ export default async function Home() {
 
         <section id="top" className="grid md:grid-cols-[1.4fr_1fr] items-center gap-10">
           <div className="space-y-6">
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-balance">Lyniker A. Aoyagui</h1>
+            <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-balance">Lyniker Aoyagui</h1>
             <p className="text-lg md:text-xl text-slate-300 leading-relaxed">
               Technical Innovation Leader building secure, scalable and modern solutions across cloud, infrastructure and
               software engineering.
