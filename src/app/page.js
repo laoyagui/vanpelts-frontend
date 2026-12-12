@@ -87,6 +87,43 @@ export default function Home() {
       status: "Done",
       items: ["ClamAV enabled", "Automatic updates enabled", "NVMe health checked"],
     },
+    {
+      version: "lab-1.0",
+      date: "2026-06-12",
+      title: "Goodbye Ubuntu, hello Debian",
+      status: "Done",
+      items: [
+        "Ubuntu Server retired",
+        "Clean install of Debian 13",
+        "All services redeployed with Docker Compose in one day",
+        "Cloudflare Tunnel publishing the website",
+      ],
+    },
+    {
+      version: "lab-1.1",
+      date: "2026-06-13",
+      title: "The lab starts talking",
+      status: "Done",
+      items: ["Daily health report on Telegram", "SSH login alerts", "Public IP change alerts", "Startup notifications"],
+    },
+    {
+      version: "lab-1.2",
+      date: "2026-12-11",
+      title: "Checkup and first bot",
+      status: "Done",
+      items: [
+        "Full server health review",
+        "First automation bot moved from Windows to a container",
+        "Hourly runs without a desktop or a browser",
+      ],
+    },
+    {
+      version: "lab-1.3",
+      date: "Planned",
+      title: "Resilience",
+      status: "Planned",
+      items: ["Automatic power-on after outages", "Backup and restore routine", "More bots in containers"],
+    },
   ];
 
   const softwareTimeline = [
@@ -101,11 +138,25 @@ export default function Home() {
       version: "v0.2.0",
       date: "2026-06-09",
       title: "Layered journey layout",
-      status: "In Progress",
+      status: "Done",
       items: ["Replace generic focus cards", "Add homelab journey", "Add software timeline"],
     },
     {
       version: "v0.3.0",
+      date: "2026-12-11",
+      title: "Faster, lighter, safer",
+      status: "Done",
+      items: [
+        "Next.js 16.2 to 16.5",
+        "Zero known vulnerabilities in npm audit",
+        "Container no longer runs as root",
+        "Image size from 1.1 GB to 332 MB",
+        "Memory from 146 MB to 41 MB",
+        "Logo from 1.4 MB to 17 KB",
+      ],
+    },
+    {
+      version: "v0.4.0",
       date: "Planned",
       title: "Spring Boot backend",
       status: "Planned",
