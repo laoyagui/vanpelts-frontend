@@ -19,14 +19,12 @@ export default function Home() {
       icon: "🖥️",
       description: "A Linux server hardened for self-hosting.",
       items: [
-        "Ubuntu Server",
+        "Debian 13",
         "SSH",
         "User Hardening",
         "UFW Firewall",
-        "Fail2ban",
         "IPv6 Disabled",
         "ClamAV",
-        "Automatic Updates",
       ],
     },
     {
@@ -56,7 +54,7 @@ export default function Home() {
   ];
 
     const stackLogos = [
-    "Ubuntu", "Docker", "Cloudflare", "OpenVPN", "UFW", "Fail2ban",
+    "Debian", "Docker", "Cloudflare", "OpenVPN", "UFW",
     "ClamAV", "Next.js", "Spring Boot", "Java 21", "PostgreSQL", "GitHub"
   ];
 
@@ -197,7 +195,7 @@ export default function Home() {
           <div className="flex flex-col items-center text-center gap-8">
 
   <img
-    src="/4466005c-8334-428d-9a87-f594d1915d27.png"
+    src="/vanpelts-logo.webp"
     alt="Vanpelts Lab"
     className="w-56 md:w-80"
   />
