@@ -1,8 +1,12 @@
-import { formatTime } from "../lib/format";
+import { formatDuration, formatTime } from "../lib/format";
 import { readLab } from "../lib/lab";
+import GuestDevices from "./GuestDevices";
+import HouseDevices from "./HouseDevices";
 import LabCharts from "./LabCharts";
 import PowerLog from "./PowerLog";
+import { RangeProvider, RangeTabs } from "./RangeFilter";
 import Scoreboard from "./Scoreboard";
+import SpeedTests from "./SpeedTests";
 
 export default async function LiveLab() {
   const lab = await readLab();
@@ -40,7 +44,39 @@ export default async function LiveLab() {
         </dl>
       </div>
 
-      <LabCharts lab={lab} />
+      <RangeProvider>
+      <RangeTabs />
+
+      <HouseDevices equipment={lab.equipment} generatedAt={lab.generatedAt} />
+
+      <GuestDevices bars={lab.guestBars} guests={lab.guests} generatedAt={lab.generatedAt} />
+
+      <SpeedTests tests={lab.speed} generatedAt={lab.generatedAt} />
+
+      <LabCharts
+        title="The Mini PC Itself"
+        machine={{ points: lab.points, week: lab.week, month: lab.month, outages: lab.outages, since: lab.since }}
+        generatedAt={lab.generatedAt}
+      />
+
+      {lab.hosts.map((host) => {
+        const asleep = Date.parse(lab.generatedAt) - Date.parse(host.lastSeen) > 5 * 60000;
+        return (
+          <LabCharts
+            key={host.id}
+            title={`The ${host.label}`}
+            note={
+              asleep
+                ? `The everyday Windows machine, reporting next to the mini PC. Asleep or away since ${formatTime(host.lastSeen)}.`
+                : `The everyday Windows machine, reporting next to the mini PC. On for ${formatDuration(host.uptimeSeconds)}.`
+            }
+            machine={host}
+            generatedAt={lab.generatedAt}
+            gapLabels={["Turned off", "Asleep"]}
+          />
+        );
+      })}
+      </RangeProvider>
 
       <PowerLog since={lab.since} generatedAt={lab.generatedAt} outages={lab.outages} />
     </section>

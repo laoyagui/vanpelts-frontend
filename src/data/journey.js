@@ -5,6 +5,7 @@ export const layers = [
     description: "Starting from residential internet and basic network control.",
     items: [
       "Residential Internet",
+      "Public IP Out of CGNAT",
       "Router Configuration",
       "Port Forwarding",
       "DMZ Disabled",
@@ -40,7 +41,7 @@ export const layers = [
     title: "Observability Layer",
     icon: "📈",
     description: "Monitoring and service visibility.",
-    items: ["Uptime Kuma", "Health Checks", "Status Pages", "Service Monitoring"],
+    items: ["Uptime Kuma", "Health Checks", "Status Pages", "Service Monitoring", "Speed Tests", "Metrics Agents"],
   },
   {
     title: "Application Layer",
@@ -75,7 +76,13 @@ export const homelabTimeline = [
     date: "2026-06-08",
     title: "Remote access and hardening",
     status: "Done",
-    items: ["OpenVPN working", "DMZ disabled", "UFW adjusted", "Fail2ban enabled"],
+    items: [
+      "Out of CGNAT: the public IP was shared with other apartments, so port forwarding could never work; a call to the ISP got us one of our own",
+      "OpenVPN working",
+      "DMZ disabled",
+      "UFW adjusted",
+      "Fail2ban enabled",
+    ],
   },
   {
     version: "lab-0.4",
@@ -127,6 +134,20 @@ export const homelabTimeline = [
   },
   {
     version: "lab-1.4",
+    date: "2026-12-14",
+    title: "The house goes live",
+    status: "Done",
+    items: [
+      "Every device at home on one timeline",
+      "TVs on, in standby or off, read from the network alone",
+      "Guest devices counted hour by hour",
+      "Hourly speed test against Cloudflare in São Paulo",
+      "Disk, network, containers and router ping",
+      "The Windows notebook reporting next to the mini PC",
+    ],
+  },
+  {
+    version: "lab-1.5",
     date: "Planned",
     title: "Resilience",
     status: "Planned",
@@ -192,6 +213,21 @@ export const softwareTimeline = [
   },
   {
     version: "v0.7.0",
+    date: "2026-12-15",
+    title: "Around the House",
+    status: "Done",
+    items: [
+      "One time filter (6h, 24h, 7d, 30d) for every live block",
+      "House devices as a timeline, with a standby state",
+      "Cable and Wi-Fi shown apart",
+      "Guest devices, never with MAC, IP or name",
+      "Internet speed history",
+      "Notebook metrics through a token-protected agent",
+      "Six new database migrations",
+    ],
+  },
+  {
+    version: "v0.8.0",
     date: "Planned",
     title: "Home dashboard",
     status: "Planned",

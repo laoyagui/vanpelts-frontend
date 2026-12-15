@@ -5,12 +5,12 @@ import { formatMoment, formatTime } from "../lib/format";
 
 function domain(values, fromZero) {
   const max = Math.max(...values);
-  if (fromZero) return [0, [2, 5, 10, 20, 25, 50, 100].find((step) => step >= max * 1.1) ?? 100];
+  if (fromZero) return [0, [2, 5, 10, 20, 25, 50, 100, 200, 500, 1000].find((step) => step >= max * 1.1) ?? Math.ceil(max / 1000) * 1000];
   const min = Math.min(...values);
   return [Math.floor((min - 2) / 5) * 5, Math.ceil((max + 2) / 5) * 5];
 }
 
-export default function LineChart({ title, unit, range, points, outages, field, from, to, since, fromZero = false }) {
+export default function LineChart({ title, unit, range, points, outages, field, from, to, since, fromZero = false, digits = 1, gapLabels = ["Unplugged", "No data"] }) {
   const [active, setActive] = useState(null);
   const times = points.map((point) => Date.parse(point.t));
   const values = points.map((point) => point[field]);
@@ -64,7 +64,7 @@ export default function LineChart({ title, unit, range, points, outages, field, 
         </span>
       </figcaption>
       <p className="mt-1 text-2xl font-semibold text-slate-100">
-        {gap ? (gap.powerOff ? "Unplugged" : "No data") : values[shown].toFixed(1)}
+        {gap ? (gap.powerOff ? gapLabels[0] : gapLabels[1]) : values[shown].toFixed(digits)}
         {!gap && <span className="text-base text-slate-400"> {unit}</span>}
       </p>
 

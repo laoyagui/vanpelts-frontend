@@ -1,51 +1,76 @@
 "use client";
 
-import { useState } from "react";
 import { formatMoment, formatTime } from "../lib/format";
 import LineChart from "./LineChart";
+import { useRange } from "./RangeFilter";
 
 const HOUR = 3600000;
-const ranges = [
-  { id: "6h", label: "Last 6 hours", series: "points", hours: 6, average: "Ten-minute" },
-  { id: "24h", label: "Last 24 hours", series: "points", hours: 24, average: "Ten-minute" },
-  { id: "7d", label: "Last 7 days", series: "week", hours: 168, average: "Hourly" },
-  { id: "30d", label: "Last 30 days", series: "month", hours: 720, average: "Four-hour" },
+// First row: the basics. Second row: measured since December 2026 (and not every machine reports all of them).
+const main = [
+  { field: "temp", title: "CPU temperature", unit: "°C" },
+  { field: "cpu", title: "CPU use", unit: "%", fromZero: true },
+  { field: "mem", title: "Memory use", unit: "%", fromZero: true },
 ];
+const extras = [
+  { field: "disk", title: "Disk use", unit: "%", fromZero: true },
+  { field: "netRx", title: "Network in", unit: "Mbps", fromZero: true, digits: 2 },
+  { field: "netTx", title: "Network out", unit: "Mbps", fromZero: true, digits: 2 },
+  { field: "containers", title: "Containers running", unit: "", fromZero: true, digits: 0 },
+  { field: "gatewayMs", title: "Ping to the router", unit: "ms", fromZero: true },
+];
+const columns = [
+  ["Temperature (°C)", "temp", 1],
+  ["CPU (%)", "cpu", 1],
+  ["Memory (%)", "mem", 1],
+  ["Disk (%)", "disk", 1],
+  ["In (Mbps)", "netRx", 2],
+  ["Out (Mbps)", "netTx", 2],
+  ["Containers", "containers", 0],
+  ["Router ping (ms)", "gatewayMs", 1],
+];
+const optional = (value, digits = 1) => (Number.isFinite(value) ? value.toFixed(digits) : "–");
 
-export default function LabCharts({ lab }) {
-  const [id, setId] = useState("24h");
-  const range = ranges.find((item) => item.id === id);
-  const to = Date.parse(lab.generatedAt);
+// Charts for one machine: the mini PC itself, or another one with an agent (the notebook).
+// machine: { points, week, month, outages, since }. Each chart keeps only the points that have its value.
+export default function LabCharts({ title, note, machine, generatedAt, gapLabels }) {
+  const range = useRange();
+  const id = range.id;
+  const to = Date.parse(generatedAt);
   const from = to - range.hours * HOUR;
-  const inRange = lab[range.series].filter((point) => Date.parse(point.t) >= from);
-  const points = inRange.length > 0 ? inRange : lab.points.slice(-1);
-  const charts = { points, outages: lab.outages, from, to, since: Date.parse(lab.since), range: range.label };
+  const inRange = machine[range.series].filter((point) => Date.parse(point.t) >= from);
+  const points = inRange.length > 0 ? inRange : machine.points.slice(-1);
+  const charts = { outages: machine.outages, from, to, since: Date.parse(machine.since), range: range.label, gapLabels };
   const stamp = range.hours > 24 ? formatMoment : formatTime;
+  const withData = (list) =>
+    list
+      .map((chart) => ({ ...chart, points: points.filter((point) => Number.isFinite(point[chart.field])) }))
+      .filter((chart) => chart.points.length > 0);
+  const first = withData(main);
+  const second = withData(extras);
+  const shown = columns.filter(([, field]) => points.some((point) => Number.isFinite(point[field])));
 
   return (
     <div className="space-y-4">
-      <div role="group" aria-label="Time range" className="inline-flex rounded-lg border border-slate-800 bg-slate-900/40 p-1">
-        {ranges.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-pressed={item.id === id}
-            aria-label={item.label}
-            onClick={() => setId(item.id)}
-            className={`rounded-md px-4 py-1.5 text-sm cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 ${
-              item.id === id ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"
-            }`}
-          >
-            {item.id}
-          </button>
-        ))}
+      <div>
+        <h3 className="font-semibold text-slate-200">{title}</h3>
+        {note && <p className="mt-1 text-sm text-slate-400">{note}</p>}
       </div>
 
-      <div className="grid md:grid-cols-3 gap-4">
-        <LineChart key={`temp-${id}`} title="CPU temperature" unit="°C" field="temp" {...charts} />
-        <LineChart key={`cpu-${id}`} title="CPU use" unit="%" field="cpu" {...charts} fromZero />
-        <LineChart key={`mem-${id}`} title="Memory use" unit="%" field="mem" {...charts} fromZero />
-      </div>
+      {first.length > 0 && (
+        <div className={`grid gap-4 ${first.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+          {first.map((chart) => (
+            <LineChart key={`${chart.field}-${id}`} {...charts} {...chart} />
+          ))}
+        </div>
+      )}
+
+      {second.length > 0 && (
+        <div className={`grid sm:grid-cols-2 gap-4 ${second.length >= 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
+          {second.map((chart) => (
+            <LineChart key={`${chart.field}-${id}`} {...charts} {...chart} />
+          ))}
+        </div>
+      )}
 
       <details className="text-sm text-slate-400">
         <summary className="cursor-pointer hover:text-slate-200">Show these charts as a table</summary>
@@ -53,7 +78,7 @@ export default function LabCharts({ lab }) {
           <table className="w-full text-left tabular-nums">
             <thead className="sticky top-0 bg-slate-950 text-slate-500">
               <tr>
-                {["Time", "Temperature (°C)", "CPU (%)", "Memory (%)"].map((head) => (
+                {["Time", ...shown.map(([head]) => head)].map((head) => (
                   <th key={head} className="px-4 py-2 font-medium">{head}</th>
                 ))}
               </tr>
@@ -62,9 +87,9 @@ export default function LabCharts({ lab }) {
               {points.toReversed().map((point) => (
                 <tr key={point.t} className="border-t border-slate-900">
                   <td className="px-4 py-1.5">{stamp(point.t)}</td>
-                  <td className="px-4 py-1.5">{point.temp.toFixed(1)}</td>
-                  <td className="px-4 py-1.5">{point.cpu.toFixed(1)}</td>
-                  <td className="px-4 py-1.5">{point.mem.toFixed(1)}</td>
+                  {shown.map(([head, field, digits]) => (
+                    <td key={head} className="px-4 py-1.5">{optional(point[field], digits)}</td>
+                  ))}
                 </tr>
               ))}
             </tbody>
