@@ -53,29 +53,36 @@ export default async function LiveLab() {
 
       <SpeedTests tests={lab.speed} generatedAt={lab.generatedAt} />
 
-      <LabCharts
-        title="The Mini PC Itself"
-        machine={{ points: lab.points, week: lab.week, month: lab.month, outages: lab.outages, since: lab.since }}
-        generatedAt={lab.generatedAt}
-      />
-
-      {lab.hosts.map((host) => {
-        const asleep = Date.parse(lab.generatedAt) - Date.parse(host.lastSeen) > 5 * 60000;
+      {(() => {
+        const notebook = lab.hosts[0];
+        const asleep = notebook && Date.parse(lab.generatedAt) - Date.parse(notebook.lastSeen) > 5 * 60000;
+        const machines = [
+          {
+            label: "Mini PC",
+            color: "#3b82f6",
+            machine: { points: lab.points, week: lab.week, month: lab.month, outages: lab.outages, since: lab.since },
+          },
+          ...lab.hosts.map((host, k) => ({
+            label: host.label,
+            color: ["#f472b6", "#fbbf24"][k % 2],
+            machine: host,
+            gapLabels: ["Turned off", "Asleep"],
+          })),
+        ];
         return (
           <LabCharts
-            key={host.id}
-            title={`The ${host.label}`}
+            title={notebook ? `The Mini PC and the ${notebook.label}` : "The Mini PC Itself"}
             note={
-              asleep
-                ? `The everyday Windows machine, reporting next to the mini PC. Asleep or away since ${formatTime(host.lastSeen)}.`
-                : `The everyday Windows machine, reporting next to the mini PC. On for ${formatDuration(host.uptimeSeconds)}.`
+              notebook &&
+              (asleep
+                ? `The ${notebook.label.toLowerCase()} is the everyday Windows machine. Asleep or away since ${formatTime(notebook.lastSeen)}.`
+                : `The ${notebook.label.toLowerCase()} is the everyday Windows machine, on for ${formatDuration(notebook.uptimeSeconds)}.`)
             }
-            machine={host}
+            machines={machines}
             generatedAt={lab.generatedAt}
-            gapLabels={["Turned off", "Asleep"]}
           />
         );
-      })}
+      })()}
       </RangeProvider>
 
       <PowerLog since={lab.since} generatedAt={lab.generatedAt} outages={lab.outages} />

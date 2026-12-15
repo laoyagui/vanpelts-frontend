@@ -39,7 +39,7 @@ const slot = {
 };
 
 const statusColor = { on: "text-emerald-300", standby: "text-amber-300" };
-const stateText = { on: "online", standby: "standby", off: "offline", gap: "mini PC was off" };
+const stateText = { on: "online", standby: "standby", off: "offline", gap: "no data (not measured yet, or the mini PC was off)" };
 
 const HOUR = 3600000;
 const OFFSET = 3 * HOUR; // São Paulo, UTC-3 all year: bars line up with the local clock, like the API.
